@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#6750a4">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png"><title>بلانر 2027</title>
+<style>
+:root{--bg:#f7f5fc;--ink:#24243a;--muted:#77778b;--purple:#6750a4;--teal:#168c91;--coral:#e07a5f;--gold:#d69e36;--card:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Noto Sans Arabic",sans-serif;padding-bottom:82px}
+header{background:linear-gradient(135deg,#6750a4,#9678d5);color:white;padding:25px 20px 28px;border-radius:0 0 26px 26px}
+.top{display:flex;justify-content:space-between;align-items:center}.eyebrow{opacity:.8;font-size:12px}.year{font-size:34px;font-weight:800;margin-top:5px}.greeting{font-size:14px;margin-top:8px;opacity:.95}
+main{padding:16px;max-width:700px;margin:auto}.section{display:none}.section.active{display:block}.heading{font-size:20px;font-weight:800;margin:10px 2px 14px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:11px}.card{background:var(--card);border-radius:18px;padding:15px;box-shadow:0 4px 16px #29204b0b;margin-bottom:12px}.stat{font-size:25px;font-weight:800;margin-top:7px}.label{font-size:12px;color:var(--muted)}.tile{min-height:110px}.emoji{font-size:24px}.tile h3{font-size:14px;margin:8px 0 4px}.tile p{font-size:11px;color:var(--muted);margin:0}
+button{border:0;border-radius:12px;background:var(--purple);color:white;padding:11px 14px;font-weight:700;font-size:13px;cursor:pointer}button.secondary{background:#eee9f8;color:var(--purple)}button.danger{background:#fff0ee;color:#bd4e43}
+input,textarea,select{width:100%;padding:12px;border:1px solid #e5e1ef;border-radius:12px;background:#fff;font:inherit;margin:6px 0 10px;color:var(--ink)}textarea{min-height:90px;resize:vertical}.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.item{display:flex;align-items:center;gap:10px;border-bottom:1px solid #f0edf5;padding:11px 0}.item:last-child{border:0}.item .grow{flex:1}.done{text-decoration:line-through;color:#aaa}.small{font-size:12px;color:var(--muted)}.monthgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}.day{padding:9px 0;background:#f5f2fb;border-radius:9px;font-size:12px}.day.head{background:#6750a4;color:white;font-weight:bold}.day.today{background:#d9f1ed;color:#116e68;font-weight:bold}.progress{height:8px;background:#eee9f8;border-radius:8px;overflow:hidden;margin:9px 0}.progress span{display:block;height:100%;background:var(--teal);width:0}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:9px 4px calc(9px + env(safe-area-inset-bottom));box-shadow:0 -5px 20px #30204b12;z-index:3}nav button{background:transparent;color:#777;display:flex;flex-direction:column;gap:3px;padding:4px 8px;font-size:10px}nav button.active{color:var(--purple);background:#f2edfb}.navicon{font-size:19px}
+</style></head><body>
+<header><div class="top"><div><div class="eyebrow">خطط يومك، واصنع سنتك</div><div class="year">بلانر 2027</div></div><div style="font-size:38px">🌈</div></div><div class="greeting" id="todayline">أهلاً بك! كل إنجاز يبدأ بخطوة.</div></header>
+<main>
+<section id="home" class="section active"><div class="heading">ملخصك اليوم ✨</div><div class="grid">
+<div class="card tile"><div class="emoji">✅</div><div class="label">المهام المكتملة</div><div class="stat" id="doneCount">0</div></div>
+<div class="card tile"><div class="emoji">🎯</div><div class="label">أهدافك</div><div class="stat" id="goalCount">0</div></div>
+<div class="card tile"><div class="emoji">💰</div><div class="label">إجمالي المصروفات</div><div class="stat" id="expenseTotal">0</div><div class="label">جنيه</div></div>
+<div class="card tile"><div class="emoji">🌱</div><div class="label">عادات مسجلة</div><div class="stat" id="habitCount">0</div></div></div>
+<div class="heading">ابدأ من هنا</div><div class="grid">
+<div class="card tile" onclick="show('tasks')"><div class="emoji">📝</div><h3>مهامي</h3><p>رتّب أولوياتك</p></div>
+<div class="card tile" onclick="show('calendar')"><div class="emoji">🗓️</div><h3>التقويم</h3><p>كل شهور 2027</p></div>
+<div class="card tile" onclick="show('money')"><div class="emoji">💳</div><h3>فلوسي</h3><p>تابع دخلك ومصاريفك</p></div>
+<div class="card tile" onclick="show('habits')"><div class="emoji">🔥</div><h3>عاداتي</h3><p>استمر كل يوم</p></div></div>
+<div class="card"><b>💡 تذكير اليوم</b><p class="small">مش لازم تنجز كل حاجة مرة واحدة. خطوة ثابتة كل يوم كفاية.</p></div></section>
+<section id="calendar" class="section"><div class="heading">تقويم 2027 🗓️</div><div class="card"><select id="month" onchange="renderCalendar()"></select><div class="monthgrid" id="calendarGrid"></div></div><div class="card"><b>ملاحظات الشهر</b><textarea id="monthNote" placeholder="اكتب المواعيد والمناسبات..." oninput="saveMonthNote()"></textarea></div></section>
+<section id="tasks" class="section"><div class="heading">قائمة المهام ✅</div><div class="card"><input id="taskInput" placeholder="اكتب مهمة جديدة"><div class="row"><input id="taskDate" type="date"><button onclick="addTask()">إضافة مهمة</button></div></div><div class="card" id="taskList"></div></section>
+<section id="goals" class="section"><div class="heading">أهدافي 🎯</div><div class="card"><input id="goalInput" placeholder="هدفي لسنة 2027"><button onclick="addGoal()">إضافة هدف</button></div><div class="card" id="goalList"></div></section>
+<section id="money" class="section"><div class="heading">الميزانية والمصاريف 💰</div><div class="card"><div class="label">إضافة حركة مالية</div><input id="moneyTitle" placeholder="مثال: مواصلات / مرتب"><div class="row"><input id="moneyAmount" type="number" placeholder="المبلغ بالجنيه"><select id="moneyType"><option value="out">مصروف</option><option value="in">دخل</option></select></div><button onclick="addMoney()">حفظ الحركة</button></div><div class="grid"><div class="card"><div class="label">الدخل</div><div class="stat" id="income">0</div></div><div class="card"><div class="label">المصروف</div><div class="stat" id="outcome">0</div></div></div><div class="card" id="moneyList"></div></section>
+<section id="habits" class="section"><div class="heading">متابعة العادات 🌱</div><div class="card"><input id="habitInput" placeholder="عادة جديدة (مثلاً: قراءة 10 دقائق)"><button onclick="addHabit()">إضافة عادة</button></div><div class="card" id="habitList"></div></section>
+<section id="notes" class="section"><div class="heading">ملاحظاتي ✍️</div><div class="card"><textarea id="notesText" placeholder="اكتب أفكارك وخططك هنا..." oninput="saveNotes()"></textarea><div class="small" id="savedMsg">يتم الحفظ تلقائياً على جهازك</div></div><div class="card"><button class="danger" onclick="if(confirm('مسح كل بيانات التطبيق؟')){localStorage.clear();location.reload()}">مسح كل البيانات</button></div></section>
+</main>
+<nav>
+<button class="active" onclick="show('home',this)"><span class="navicon">🏠</span>الرئيسية</button>
+<button onclick="show('calendar',this)"><span class="navicon">🗓️</span>التقويم</button>
+<button onclick="show('tasks',this)"><span class="navicon">✅</span>المهام</button>
+<button onclick="show('money',this)"><span class="navicon">💰</span>الميزانية</button>
+<button onclick="show('notes',this)"><span class="navicon">✍️</span>ملاحظات</button>
+</nav>
+<script>
+const $=id=>document.getElementById(id), get=k=>JSON.parse(localStorage.getItem(k)||'[]'), put=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+function show(id,btn){document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));$(id).classList.add('active');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));if(btn)btn.classList.add('active');refresh()}
+function addTask(){let v=$('taskInput').value.trim();if(!v)return;let a=get('tasks');a.push({t:v,d:$('taskDate').value,done:false});put('tasks',a);$('taskInput').value='';renderTasks();refresh()}
+function renderTasks(){$('taskList').innerHTML=get('tasks').map((x,i)=>`<div class="item"><input style="width:auto;margin:0" type="checkbox" ${x.done?'checked':''} onchange="toggleTask(${i})"><div class="grow ${x.done?'done':''}">${esc(x.t)}<div class="small">${x.d||'بدون تاريخ'}</div></div><button class="danger" onclick="del('tasks',${i},renderTasks)">×</button></div>`).join('')||'<p class="small">لسه مفيش مهام. أضف أول مهمة!</p>'}
+function toggleTask(i){let a=get('tasks');a[i].done=!a[i].done;put('tasks',a);renderTasks();refresh()}
+function addGoal(){let v=$('goalInput').value.trim();if(!v)return;let a=get('goals');a.push({t:v,done:false});put('goals',a);$('goalInput').value='';renderGoals();refresh()}
+function renderGoals(){$('goalList').innerHTML=get('goals').map((x,i)=>`<div class="item"><input style="width:auto;margin:0" type="checkbox" ${x.done?'checked':''} onchange="let a=get('goals');a[${i}].done=!a[${i}].done;put('goals',a);renderGoals()"><div class="grow ${x.done?'done':''}">${esc(x.t)}</div><button class="danger" onclick="del('goals',${i},renderGoals)">×</button></div>`).join('')||'<p class="small">اكتب أول هدف ليك في 2027.</p>'}
+function addMoney(){let t=$('moneyTitle').value.trim(),n=Number($('moneyAmount').value);if(!t||!n)return;let a=get('money');a.push({t,n,type:$('moneyType').value});put('money',a);$('moneyTitle').value='';$('moneyAmount').value='';renderMoney();refresh()}
+function renderMoney(){let a=get('money');$('moneyList').innerHTML=a.map((x,i)=>`<div class="item"><div class="grow">${esc(x.t)}<div class="small">${x.type==='in'?'دخل':'مصروف'}</div></div><b>${x.type==='in'?'+':'−'}${x.n} ج</b><button class="danger" onclick="del('money',${i},renderMoney)">×</button></div>`).join('')||'<p class="small">سجل أول حركة مالية.</p>';let inc=a.filter(x=>x.type==='in').reduce((s,x)=>s+x.n,0),out=a.filter(x=>x.type==='out').reduce((s,x)=>s+x.n,0);$('income').textContent=inc;$('outcome').textContent=out}
+function addHabit(){let v=$('habitInput').value.trim();if(!v)return;let a=get('habits');a.push({t:v,days:[]});put('habits',a);$('habitInput').value='';renderHabits();refresh()}
+function renderHabits(){let a=get('habits'),today=new Date().toISOString().slice(0,10);$('habitList').innerHTML=a.map((x,i)=>`<div class="item"><div class="grow">${esc(x.t)}<div class="small">إنجاز اليوم: ${x.days.length} يوم</div></div><button class="secondary" onclick="markHabit(${i})">${x.days.includes(today)?'تم اليوم ✓':'سجل اليوم'}</button><button class="danger" onclick="del('habits',${i},renderHabits)">×</button></div>`).join('')||'<p class="small">أضف عادة تحب تلتزم بيها.</p>'}
+function markHabit(i){let a=get('habits'),d=new Date().toISOString().slice(0,10);if(!a[i].days.includes(d))a[i].days.push(d);put('habits',a);renderHabits();refresh()}
+function del(k,i,fn){let a=get(k);a.splice(i,1);put(k,a);fn();refresh()}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function refresh(){let t=get('tasks');$('doneCount').textContent=t.filter(x=>x.done).length+'/'+t.length;$('goalCount').textContent=get('goals').length;$('habitCount').textContent=get('habits').length;$('expenseTotal').textContent=get('money').filter(x=>x.type==='out').reduce((s,x)=>s+x.n,0)}
+function renderCalendar(){let m=Number($('month').value),first=new Date(2027,m,1).getDay(),days=new Date(2027,m+1,0).getDate(),offset=(first+1)%7,html=['س','ح','ن','ث','ر','خ','ج'].map(x=>`<div class="day head">${x}</div>`).join('');for(let i=0;i<offset;i++)html+='<div></div>';for(let d=1;d<=days;d++)html+=`<div class="day">${d}</div>`;$('calendarGrid').innerHTML=html;$('monthNote').value=localStorage.getItem('monthnote'+m)||''}
+function saveMonthNote(){localStorage.setItem('monthnote'+$('month').value,$('monthNote').value)}
+function saveNotes(){$('savedMsg').textContent='تم الحفظ ✓';localStorage.setItem('notes', $('notesText').value)}
+const names=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];$('month').innerHTML=names.map((n,i)=>`<option value="${i}">${n} 2027</option>`).join('');$('notesText').value=localStorage.getItem('notes')||'';$('todayline').textContent='أهلاً بك! خطط ليومك وخلّي 2027 سنة إنجاز.';renderCalendar();renderTasks();renderGoals();renderMoney();renderHabits();refresh();
+</script><script>
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+}
+</script>
+</body></html>
